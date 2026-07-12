@@ -68,8 +68,37 @@ every entry, classify per the graduated scale.
   files/paths; missing `files.associations` for extensionless rc files.
 - **CLAUDE.md** — statements contradicted by current reality (rosters,
   paths, conventions); staleness is rot here too.
-- **cSpell words** — words no longer appearing in the codebase (cheap grep
-  sample; low priority).
+- **cSpell configuration** — dictionaries/words can be declared in multiple
+  independent sources: repo `.cspell.config.yml` / `.cspellrc.*` /
+  `package.json` "cSpell" key, workspace `.vscode/settings.json`, and the
+  user's VS Code *profile* `settings.json` — outside the repo entirely (e.g.
+  `%APPDATA%\Code\User\settings.json`, or
+  `...\User\profiles\<id>\settings.json` for a named profile). The extension
+  merges all of them silently: the same dictionary defined divergently in two
+  places, or a broken `dictionaryDefinitions[].path` /
+  `customDictionaries[].path`, raises no editor diagnostic — cSpell just
+  drops what it can't resolve. Check:
+  - every dictionary path referenced from any discovered source resolves to
+    an existing file (explicit existence check; don't trust the extension to
+    surface a missing-path error)
+  - the same logical dictionary isn't defined with diverging path/content in
+    more than one source — prefer the repo-level config file as the single
+    source of truth (it travels with the project; profile settings don't). A
+    profile-level dictionary is legitimate only if it's genuinely personal or
+    cross-project — that's outside repo scope, so surface as suspected-intent
+    (category 2), never wash it as rot
+  - word-level duplication *across* multiple dictionary/config files —
+    nested per-folder `.cspell.config.yml`s, a root `words:` list, a
+    `dictionaryDefinitions`/`customDictionaries` txt file, or a
+    settings.json-embedded list. The same word declared at more than one
+    scope is noise: keep it at the location closest to where the word
+    actually occurs and remove it from broader/upper-level ones. This is
+    provable rot (wash it), and it matters beyond tidiness — it's what lets
+    a word list get deleted atomically with the folder it belongs to,
+    instead of leaving an orphaned duplicate stranded at a higher scope
+    after that folder is gone.
+  - `words:` entries no longer appearing anywhere in the codebase (cheap grep
+    sample; low priority)
 
 ## Verification invariants
 
@@ -80,6 +109,10 @@ Run before/after checks so the audit cannot silently change behavior:
   exposed, nothing newly hidden).
 - Spot-check rewritten ignores with `git check-ignore -v` on representative
   paths, including previously-ignored ones.
+- cSpell dictionary paths: resolve every path referenced by any discovered
+  cSpell config source (repo config, workspace settings, user/profile
+  settings) and confirm the file exists on disk before reporting the audit
+  clean — the extension won't tell you when one is broken.
 - After config edits, run the repo's own gates on affected surfaces (lint,
   format check, targeted tsc) — the repo defines green, not this skill.
 - Never hand-derive facts a tool can state: consumers via grep, ignore
