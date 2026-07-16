@@ -14,6 +14,10 @@ The skill is a **living document**: runs that discover new file types, rot
 classes, or verification tricks feed amendments back into this repo (with
 consent). Its git history is its changelog.
 
+cSpell configuration audits live in the sibling
+[cspell-hygiene](../cspell-hygiene) skill (split out 2026-07-16) — this
+skill's roster hands off to it rather than duplicating its procedure.
+
 ## Install
 
 ```powershell
