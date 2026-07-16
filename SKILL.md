@@ -24,6 +24,17 @@ An entry that traces to nothing is rot. An entry that traces to an
 *intention* is staged — legitimate only when the intention is written down
 next to it (dated comment, project CLAUDE.md, or agent memory).
 
+## Path-reference validity — a standing rule, not a roster line
+
+Any file-path reference the audit encounters must resolve to something that
+actually exists on disk. This applies regardless of how the reference came
+to attention: an instruction embedded in the file itself, an expectation
+implied by this doctrine or a specific roster recipe below, or a reference
+simply noticed in passing while auditing something unrelated. Don't wait for
+a roster line naming the file type — check it on the fly, every time, in any
+file. Keeping the project's actual references pointing at something real,
+not just its manifest entries, is this skill's underlying purpose.
+
 ## Graduated actions
 
 1. **Provable rot** — duplicates, patterns shadowed by broader ones,
